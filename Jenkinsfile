@@ -6,36 +6,34 @@ pipeline {
     }
 
     stages {
-        stage('Clone Repo') {
+        stage('Checkout') {
             steps {
-                git 'https://github.com/prachi-satbhai0741/dockerized-node-cicd.git'
+                checkout scm
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                script {
-                    sh 'docker build -t $DOCKER_IMAGE .'
-                }
+                sh 'docker build -t $DOCKER_IMAGE .'
             }
         }
 
         stage('Push to DockerHub') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
-                    sh """
+                    sh '''
                         echo "$PASSWORD" | docker login -u "$USERNAME" --password-stdin
                         docker push $DOCKER_IMAGE
-                    """
+                    '''
                 }
             }
         }
 
         stage('Deploy Container') {
             steps {
-                sh "docker run -d -p 3000:3000 $DOCKER_IMAGE"
+                sh 'docker rm -f app || true'
+                sh 'docker run -d --name app -p 3001:3000 $DOCKER_IMAGE'
             }
         }
     }
 }
-
