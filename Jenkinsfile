@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKER_IMAGE = 'prachisatbhai/app'
+        DOCKER_IMAGE = 'prachi0741/app'
     }
 
     stages {
