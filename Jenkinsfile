@@ -1,22 +1,41 @@
 pipeline {
     agent any
 
-        stage('Build') {
+    environment {
+        DOCKER_IMAGE = 'prachisatbhai/app'
+    }
+
+    stages {
+        stage('Clone Repo') {
             steps {
-                sh 'echo "Build step"'
+                git 'https://github.com/prachi-satbhai0741/dockerized-node-cicd.git'
             }
         }
 
-        stage('Push') {
+        stage('Build Docker Image') {
             steps {
-                sh 'echo "Push step"'
+                script {
+                    sh 'docker build -t $DOCKER_IMAGE .'
+                }
             }
         }
 
-        stage('Deploy') {
+        stage('Push to DockerHub') {
             steps {
-                sh 'echo "Deploy step"'
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds', usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
+                    sh """
+                        echo "$PASSWORD" | docker login -u "$USERNAME" --password-stdin
+                        docker push $DOCKER_IMAGE
+                    """
+                }
+            }
+        }
+
+        stage('Deploy Container') {
+            steps {
+                sh "docker run -d -p 3000:3000 $DOCKER_IMAGE"
             }
         }
     }
 }
+
